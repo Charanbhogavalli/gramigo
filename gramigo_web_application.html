@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GramiGO — Rural Logistics & Local Commerce Network</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        grami: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            200: '#A7F3D0',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065F46',
+                            900: '#022C22',
+                        },
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                            950: '#020617',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'dash': 'dash 20s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+        .animate-route-dash {
+            stroke-dasharray: 8, 8;
+            animation: dash 35s linear infinite;
+        }
+        .glow-green {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.4);
+        }
+        .glow-pulse {
+            animation: glowPulse 2s infinite alternate;
+        }
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+            100% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.6); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-grami-500 selection:text-white pb-20 md:pb-0">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                
+                <!-- Logo & Brand Visual Metaphor Tagline -->
+                <div class="flex items-center space-x-2.5 cursor-pointer flex-shrink-0" onclick="switchMode('customer')">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-grami-600 to-grami-500 flex items-center justify-center text-white font-bold shadow-md shadow-grami-600/30">
+                        <i class="fa-solid fa-network-wired text-lg sm:text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Grami<span class="text-grami-500">GO</span></span>
+                            <span class="bg-grami-500/20 text-grami-100 text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded-full border border-grami-500/30 hidden xs:inline-block">RURAL NETWORKS</span>
+                        </div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium hidden sm:block">People Move. Goods Move With Them.</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Role Switcher Tabs -->
+                <nav class="hidden md:flex items-center space-x-1 bg-navy-800/80 p-1.5 rounded-xl border border-slate-700/60 text-xs sm:text-sm">
+                    <button id="nav-btn-customer" onclick="switchMode('customer')" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg font-bold transition-all duration-200 bg-grami-600 text-white shadow-sm">
+                        <i class="fa-solid fa-basket-shopping text-xs"></i>
+                        <span>Customer</span>
+                    </button>
+                    <button id="nav-btn-shop" onclick="switchMode('shop')" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all duration-200">
+                        <i class="fa-solid fa-store text-xs"></i>
+                        <span>Shop</span>
+                        <span id="shop-badge-count" class="hidden bg-emerald-500 text-navy-950 text-[10px] font-bold px-1.5 py-0.2 rounded-full">1</span>
+                    </button>
+                    <button id="nav-btn-driver" onclick="switchMode('driver')" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all duration-200">
+                        <i class="fa-solid fa-taxi text-xs"></i>
+                        <span>Driver</span>
+                        <span id="driver-badge-count" class="hidden bg-amber-400 text-navy-950 text-[10px] font-bold px-1.5 py-0.2 rounded-full">NEW</span>
+                    </button>
+                    <button id="nav-btn-network" onclick="switchMode('network')" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all duration-200">
+                        <i class="fa-solid fa-circle-nodes text-xs text-grami-500"></i>
+                        <span>Network Hub</span>
+                    </button>
+                </nav>
+
+                <!-- Action Controls & Quick Demo Runner -->
+                <div class="flex items-center space-x-2">
+                    <button onclick="runAutoDemoScenario()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-navy-950 font-bold text-xs px-3 py-2 rounded-xl shadow-md transition flex items-center space-x-1.5 min-h-[40px]">
+                        <i class="fa-solid fa-play text-xs"></i>
+                        <span class="inline">Auto Demo</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- 1. CUSTOMER MODE VIEW                      -->
+        <!-- ========================================== -->
+        <section id="view-customer" class="space-y-6">
+            
+            <!-- Hero Greeting & Location Selector -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-grami-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-slate-800">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-white pointer-events-none">
+                    <i class="fa-solid fa-network-wired text-[220px]"></i>
+                </div>
+                
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <div class="inline-flex items-center space-x-2 bg-grami-500/20 border border-grami-500/30 text-grami-100 text-xs px-3 py-1 rounded-full font-medium">
+                        <i class="fa-solid fa-location-dot text-grami-500"></i>
+                        <span>Current Location: <strong id="selected-village-label" class="text-white">Kothuru Village</strong></span>
+                        <button onclick="toggleVillageSelector()" class="ml-2 underline text-grami-100 hover:text-white font-semibold">Change</button>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                        Your village. Your market.<br/><span class="text-grami-500">Connected.</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base font-normal">
+                        Order groceries, farm produce, and essential goods delivered via everyday local rickshaws and transport already heading your way.
+                    </p>
+
+                    <!-- Search & Quick Cart Controls -->
+                    <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                        <div class="relative flex-grow">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+                            <input id="search-input" onkeyup="handleSearch(this.value)" type="text" placeholder="Search shops, rice, fresh vegetables, medicines..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-grami-500"/>
+                        </div>
+                        <button onclick="openCartModal()" class="relative bg-grami-600 hover:bg-grami-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span>View Cart</span>
+                            <span id="cart-badge" class="bg-white text-grami-800 text-xs font-bold px-2 py-0.5 rounded-full ml-1">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Village Switcher Dropdown (Hidden by default) -->
+                <div id="village-picker" class="hidden mt-4 p-4 bg-navy-950/95 rounded-2xl border border-slate-700 backdrop-blur-md">
+                    <p class="text-xs font-semibold text-slate-400 mb-2">Select Your Village / Market Hub:</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <button onclick="selectVillage('Kothuru')" class="p-2.5 rounded-xl bg-grami-600/20 border border-grami-500 text-white font-medium text-left hover:bg-grami-600/40 transition">📍 Kothuru</button>
+                        <button onclick="selectVillage('Jangareddygudem')" class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-medium text-left hover:bg-slate-700 transition">📍 Jangareddygudem</button>
+                        <button onclick="selectVillage('Eluru')" class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-medium text-left hover:bg-slate-700 transition">📍 Eluru Hub</button>
+                        <button onclick="selectVillage('Tadepalligudem')" class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-medium text-left hover:bg-slate-700 transition">📍 Tadepalligudem</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories Bar -->
+            <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none text-xs sm:text-sm font-medium">
+                <button id="cat-all" onclick="filterCategory('all')" class="cat-pill px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold shadow-sm whitespace-nowrap transition">
+                    <i class="fa-solid fa-border-all mr-1.5 text-grami-500"></i> All Nearby
+                </button>
+                <button id="cat-groceries" onclick="filterCategory('groceries')" class="cat-pill px-4 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-sm whitespace-nowrap transition">
+                    <i class="fa-solid fa-store mr-1.5 text-emerald-600"></i> Groceries
+                </button>
+                <button id="cat-medicines" onclick="filterCategory('medicines')" class="cat-pill px-4 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-sm whitespace-nowrap transition">
+                    <i class="fa-solid fa-capsules mr-1.5 text-red-500"></i> Medicines
+                </button>
+                <button id="cat-farm" onclick="filterCategory('farm')" class="cat-pill px-4 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-sm whitespace-nowrap transition">
+                    <i class="fa-solid fa-wheat-awn mr-1.5 text-amber-500"></i> Farm Produce
+                </button>
+                <button id="cat-kitchen" onclick="filterCategory('kitchen')" class="cat-pill px-4 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-sm whitespace-nowrap transition">
+                    <i class="fa-solid fa-utensils mr-1.5 text-orange-500"></i> Village Kitchen
+                </button>
+            </div>
+
+            <!-- Active Order Status Tracker Card (If Order Exists) -->
+            <div id="active-order-banner" class="hidden bg-white rounded-2xl border border-grami-500/40 p-4 sm:p-5 shadow-lg relative overflow-hidden transition-all">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-grami-100 text-grami-700 flex items-center justify-center font-bold text-xl flex-shrink-0">
+                            <i class="fa-solid fa-truck-ramp-box"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-grami-700 bg-grami-50 px-2 py-0.5 rounded-md border border-grami-200">Active GramiGO Order #1042</span>
+                                <span id="customer-tracker-badge" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">Shop Preparing</span>
+                            </div>
+                            <p id="customer-tracker-desc" class="text-sm font-medium text-slate-700 mt-1">
+                                Ordered from Sri Lakshmi Store • Matched with <strong>Auto 104 (Kothuru ➔ Jangareddygudem)</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3 w-full md:w-auto">
+                        <button onclick="scrollToSection('route-map-container')" class="w-full md:w-auto px-4 py-2 bg-navy-900 text-white rounded-xl text-xs font-semibold hover:bg-navy-800 transition shadow">
+                            <i class="fa-solid fa-map-location-dot mr-1 text-grami-500"></i> View Live Route Map
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Local Shops Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-shop text-grami-600"></i>
+                        <span>Shops in <span id="shop-location-title" class="text-grami-600">Kothuru</span> & Connected Routes</span>
+                    </h2>
+                    <span class="text-xs text-slate-500 font-medium">14 active routes matched today</span>
+                </div>
+
+                <div id="shops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    
+                    <!-- Shop 1 -->
+                    <div data-category="groceries" class="shop-card bg-white rounded-2xl p-4 border border-slate-200 hover:border-grami-500/50 shadow-sm hover:shadow-md transition group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+                                    🏪
+                                </div>
+                                <span class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">0.3 km</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-3 group-hover:text-grami-600 transition shop-title">Sri Lakshmi General Store</h3>
+                            <p class="text-xs text-slate-500 shop-desc">Rice, Cooking Oils, Dairy, Spices</p>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-emerald-700 font-medium"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>4 Auto Routes</span>
+                            <button onclick="openStoreModal('sri-lakshmi')" class="bg-grami-50 hover:bg-grami-600 hover:text-white text-grami-700 font-semibold px-3 py-1.5 rounded-lg transition">
+                                Browse Items
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shop 2 -->
+                    <div data-category="medicines" class="shop-card bg-white rounded-2xl p-4 border border-slate-200 hover:border-grami-500/50 shadow-sm hover:shadow-md transition group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-red-100 text-red-700 flex items-center justify-center font-bold text-lg">
+                                    💊
+                                </div>
+                                <span class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">0.8 km</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-3 group-hover:text-grami-600 transition shop-title">Amma Pharmacy</h3>
+                            <p class="text-xs text-slate-500 shop-desc">First Aid, Essential Medicines, Wellness</p>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-emerald-700 font-medium"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>2 Bus Routes</span>
+                            <button onclick="openStoreModal('amma-pharmacy')" class="bg-grami-50 hover:bg-grami-600 hover:text-white text-grami-700 font-semibold px-3 py-1.5 rounded-lg transition">
+                                Browse Items
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shop 3 -->
+                    <div data-category="farm" class="shop-card bg-white rounded-2xl p-4 border border-slate-200 hover:border-grami-500/50 shadow-sm hover:shadow-md transition group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">
+                                    🥦
+                                </div>
+                                <span class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">1.2 km</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-3 group-hover:text-grami-600 transition shop-title">Kothuru Fresh Market</h3>
+                            <p class="text-xs text-slate-500 shop-desc">Fresh Vegetables, Onions, Potatoes</p>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-emerald-700 font-medium"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>6 Routes Match</span>
+                            <button onclick="openStoreModal('fresh-market')" class="bg-grami-50 hover:bg-grami-600 hover:text-white text-grami-700 font-semibold px-3 py-1.5 rounded-lg transition">
+                                Browse Items
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shop 4 -->
+                    <div data-category="kitchen" class="shop-card bg-white rounded-2xl p-4 border border-slate-200 hover:border-grami-500/50 shadow-sm hover:shadow-md transition group flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-lg">
+                                    🍲
+                                </div>
+                                <span class="bg-slate-100 text-slate-600 text-[11px] font-semibold px-2 py-0.5 rounded-full">0.5 km</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-3 group-hover:text-grami-600 transition shop-title">Village Kitchen & Tiffins</h3>
+                            <p class="text-xs text-slate-500 shop-desc">Fresh Breakfast, Snacks, Meals</p>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-emerald-700 font-medium"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>3 Bike Routes</span>
+                            <button onclick="openStoreModal('village-kitchen')" class="bg-grami-50 hover:bg-grami-600 hover:text-white text-grami-700 font-semibold px-3 py-1.5 rounded-lg transition">
+                                Browse Items
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Farmer Marketplace Section -->
+            <div id="farmer-section" class="bg-gradient-to-br from-emerald-900 to-navy-900 rounded-3xl p-6 text-white border border-emerald-800 shadow-xl">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-amber-400 text-navy-950 font-extrabold text-[10px] px-2.5 py-0.5 rounded-md uppercase tracking-wider">Direct From Farmers</span>
+                            <span class="text-xs text-emerald-200">GramiGO Agriculture Link</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-white mt-1">Local Farmers Direct Marketplace</h2>
+                        <p class="text-xs text-slate-300">Existing milk vans & morning tractors carry farm harvest directly to local buyers.</p>
+                    </div>
+                    <span class="bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-xl font-medium">
+                        <i class="fa-solid fa-truck-field mr-1 text-amber-400"></i> Milk Van & Tractor Routes Active
+                    </span>
+                </div>
+
+                <!-- Farm Produce Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    
+                    <!-- Produce Item 1 -->
+                    <div class="bg-navy-950/70 rounded-2xl p-3.5 border border-emerald-800/60 hover:border-emerald-500/80 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl">🍅</span>
+                                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">Farmer Apparao</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white mt-2">Organic Tomatoes</h4>
+                            <p class="text-xs text-slate-400">Fresh morning harvest</p>
+                            <p class="text-emerald-400 font-extrabold text-base mt-2">₹30 <span class="text-xs font-normal text-slate-300">/ kg</span></p>
+                        </div>
+                        <button onclick="addToCart('Organic Tomatoes', 30, 'Farmer Apparao')" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-xl transition flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>Add Harvest</span>
+                        </button>
+                    </div>
+
+                    <!-- Produce Item 2 -->
+                    <div class="bg-navy-950/70 rounded-2xl p-3.5 border border-emerald-800/60 hover:border-emerald-500/80 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl">🍌</span>
+                                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">Farmer Subbaiah</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white mt-2">Farm Bananas</h4>
+                            <p class="text-xs text-slate-400">Ripe country variety</p>
+                            <p class="text-emerald-400 font-extrabold text-base mt-2">₹40 <span class="text-xs font-normal text-slate-300">/ dozen</span></p>
+                        </div>
+                        <button onclick="addToCart('Farm Bananas', 40, 'Farmer Subbaiah')" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-xl transition flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>Add Harvest</span>
+                        </button>
+                    </div>
+
+                    <!-- Produce Item 3 -->
+                    <div class="bg-navy-950/70 rounded-2xl p-3.5 border border-emerald-800/60 hover:border-emerald-500/80 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl">🌶️</span>
+                                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">Farmer Venkatesh</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white mt-2">Green Chillies</h4>
+                            <p class="text-xs text-slate-400">Spicy local crop</p>
+                            <p class="text-emerald-400 font-extrabold text-base mt-2">₹50 <span class="text-xs font-normal text-slate-300">/ kg</span></p>
+                        </div>
+                        <button onclick="addToCart('Green Chillies', 50, 'Farmer Venkatesh')" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-xl transition flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>Add Harvest</span>
+                        </button>
+                    </div>
+
+                    <!-- Produce Item 4 -->
+                    <div class="bg-navy-950/70 rounded-2xl p-3.5 border border-emerald-800/60 hover:border-emerald-500/80 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl">🥛</span>
+                                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">Dairy Van Route</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white mt-2">Pure Buffalo Milk</h4>
+                            <p class="text-xs text-slate-400">Chilled morning batch</p>
+                            <p class="text-emerald-400 font-extrabold text-base mt-2">₹55 <span class="text-xs font-normal text-slate-300">/ litre</span></p>
+                        </div>
+                        <button onclick="addToCart('Pure Milk', 55, 'Dairy Route')" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-xl transition flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i>
+                            <span>Add Harvest</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Interactive Route Visualization & Map Section -->
+            <div id="route-map-container" class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xl relative overflow-hidden">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-grami-100 text-grami-800 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-md">LIVE NETWORK SIMULATION</span>
+                            <span class="text-[10px] sm:text-xs text-slate-500 truncate">Sunk-Cost Route Matching Engine</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Smart Route & Goods Visualizer</h3>
+                        <p class="text-xs text-slate-600">Simulating real-time journey matching on existing transit trips.</p>
+                    </div>
+
+                    <div class="flex items-center space-x-2 text-xs bg-slate-100 p-1.5 rounded-xl border border-slate-200 self-start md:self-auto">
+                        <span class="flex items-center space-x-1 px-2 py-1 rounded-lg bg-white shadow-sm font-semibold text-slate-700 text-xs">
+                            <span class="w-2 h-2 rounded-full bg-grami-500 animate-ping mr-1"></span>
+                            <span>Auto 104 Active</span>
+                        </span>
+                        <span class="text-slate-500 font-medium px-1 text-[11px]">40 km/h</span>
+                    </div>
+                </div>
+
+                <!-- Simulated Interactive SVG Map canvas -->
+                <div class="relative w-full h-72 sm:h-80 bg-navy-950 rounded-2xl overflow-hidden border border-slate-800 shadow-inner flex items-center justify-center">
+                    
+                    <!-- Background Visual Grid -->
+                    <svg class="absolute inset-0 w-full h-full opacity-30 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#334155" stroke-width="0.5"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid)" />
+                    </svg>
+
+                    <!-- SVG Route Path & Nodes -->
+                    <svg class="w-full h-full relative z-10" viewBox="0 0 800 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        
+                        <!-- Neural Pulse Pathways (Visual Metaphor) -->
+                        <path d="M 100 160 Q 250 80 400 160 T 700 160" stroke="#059669" stroke-width="6" stroke-linecap="round" fill="none" class="opacity-40" />
+                        <path d="M 100 160 Q 250 80 400 160 T 700 160" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" class="animate-route-dash" />
+
+                        <!-- Connecting Branch Lines to Villages -->
+                        <line x1="250" y1="120" x2="250" y2="240" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
+                        <line x1="550" y1="200" x2="550" y2="80" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
+
+                        <!-- Village Node A: Kothuru (Origin) -->
+                        <g transform="translate(100, 160)">
+                            <circle r="18" fill="#022C22" stroke="#10B981" stroke-width="3" class="animate-pulse-slow"/>
+                            <circle r="6" fill="#10B981" />
+                            <text x="0" y="38" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">Village A: Kothuru</text>
+                            <text x="0" y="52" text-anchor="middle" fill="#94A3B8" font-size="10">Origin • Sri Lakshmi Store</text>
+                        </g>
+
+                        <!-- Village Node B: Transit Junction (Jangareddygudem) -->
+                        <g transform="translate(400, 160)">
+                            <circle r="14" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+                            <circle r="5" fill="#38BDF8" />
+                            <text x="0" y="-24" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="bold">Village B: Jangareddygudem</text>
+                            <text x="0" y="-12" text-anchor="middle" fill="#64748B" font-size="9">Passenger Stop & Hub</text>
+                        </g>
+
+                        <!-- Village Node C: Destination (Kothuru Main Road) -->
+                        <g transform="translate(700, 160)">
+                            <circle r="18" fill="#022C22" stroke="#10B981" stroke-width="3" />
+                            <circle r="6" fill="#10B981" />
+                            <text x="0" y="38" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold">Destination: Customer House</text>
+                            <text x="0" y="52" text-anchor="middle" fill="#94A3B8" font-size="10">Delivery Point</text>
+                        </g>
+
+                        <!-- Secondary Branch Village Node D -->
+                        <g transform="translate(250, 240)">
+                            <circle r="8" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+                            <text x="0" y="20" text-anchor="middle" fill="#94A3B8" font-size="9">Eluru Route Branch</text>
+                        </g>
+
+                        <!-- Animated Vehicle & Attached Package Icon -->
+                        <g id="anim-vehicle" transform="translate(100, 160)" class="transition-all duration-700 ease-in-out">
+                            <!-- Vehicle Aura Glow -->
+                            <circle r="22" fill="#10B981" opacity="0.25" class="animate-ping" />
+                            
+                            <!-- Vehicle Body Circle -->
+                            <rect x="-18" y="-14" width="36" height="28" rx="8" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2" />
+                            
+                            <!-- Auto Rickshaw Icon / Text -->
+                            <text x="-1" y="4" text-anchor="middle" font-size="14">🛺</text>
+
+                            <!-- Attached GramiGO Package Badge -->
+                            <g transform="translate(12, -14)">
+                                <rect x="-8" y="-8" width="16" height="16" rx="4" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"/>
+                                <text x="0" y="4" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="bold">📦</text>
+                            </g>
+
+                            <!-- Tooltip label floating above vehicle -->
+                            <g transform="translate(0, -32)">
+                                <rect x="-60" y="-12" width="120" height="20" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+                                <text x="0" y="1" text-anchor="middle" fill="#F8FAFC" font-size="9" font-weight="bold">Auto 104 • 8 Passengers + 1 Package</text>
+                            </g>
+                        </g>
+
+                    </svg>
+
+                    <!-- Overlay Metaphor Legend -->
+                    <div class="absolute bottom-2 left-2 right-2 sm:right-auto sm:bottom-3 sm:left-3 bg-navy-900/95 border border-slate-700/80 rounded-xl p-2.5 backdrop-blur-md text-xs text-white max-w-full sm:max-w-md">
+                        <div class="flex items-center space-x-1.5 font-bold text-grami-500 mb-0.5 text-[11px] sm:text-xs">
+                            <i class="fa-solid fa-leaf"></i>
+                            <span>NO DEDICATED VEHICLE CREATED</span>
+                        </div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-300 leading-tight">
+                            Auto 104 was already travelling with passengers. GramiGO matched package #1042 (1.4 kg) into available trunk space.
+                        </p>
+                    </div>
+
+                    <!-- Map Control Play / Pause / Reset -->
+                    <div class="absolute top-2 right-2 flex items-center space-x-1 bg-navy-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-700 text-[11px]">
+                        <button onclick="animateVehicleTo(0)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition">Origin</button>
+                        <button onclick="animateVehicleTo(50)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition">Midway</button>
+                        <button onclick="animateVehicleTo(100)" class="px-2 py-1 bg-grami-600 hover:bg-grami-500 text-white rounded-lg font-bold transition">Delivered</button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. SHOP OWNER MODE VIEW                    -->
+        <!-- ========================================== -->
+        <section id="view-shop" class="hidden space-y-6">
+            
+            <!-- Shop Owner Dashboard Header -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-md">STORE DASHBOARD</span>
+                        <span class="text-xs text-slate-500">Sri Lakshmi General Store • Kothuru Hub</span>
+                    </div>
+                    <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Local Shop Logistics Terminal</h1>
+                    <p class="text-xs text-slate-600">Fulfill orders and attach packages to incoming local transport without delivery hassle.</p>
+                </div>
+
+                <!-- Live Metrics Pills -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full md:w-auto text-center">
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-2xl">
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Today's Sales</p>
+                        <p id="shop-today-sales" class="text-lg font-extrabold text-slate-900">₹8,450</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-2xl">
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Total Orders</p>
+                        <p id="shop-today-orders" class="text-lg font-extrabold text-emerald-600">24</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-2xl">
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Deliveries Done</p>
+                        <p class="text-lg font-extrabold text-slate-900">19</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-2xl">
+                        <p class="text-[10px] uppercase font-bold text-slate-400">Pending Driver Pickup</p>
+                        <p id="shop-pending-pickup-count" class="text-lg font-extrabold text-amber-600">1</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Orders Queue for Shop Owner -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-box-open text-grami-600"></i>
+                            <span>Incoming GramiGO Customer Orders</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Pack items into small bags and handover to driver at store counter.</p>
+                    </div>
+                    <span class="bg-grami-100 text-grami-800 text-xs font-bold px-3 py-1 rounded-full">Auto Route Matched</span>
+                </div>
+
+                <!-- Order #1042 Terminal Card -->
+                <div id="shop-order-card-1042" class="bg-slate-50 rounded-2xl p-5 border border-slate-300 hover:border-grami-500 transition">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-navy-900 text-white font-bold text-xs px-2.5 py-1 rounded-lg">Order #1042</span>
+                                <span id="shop-status-pill-1042" class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-300">
+                                    New Customer Order Received
+                                </span>
+                                <span class="text-xs text-slate-500 font-semibold">Customer: Ramesh Kumar</span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 text-base">Items: Sonamasuri Rice (1kg), Pure Milk (500ml), Vegetables</h3>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-600">
+                                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                    <span class="text-slate-400 block text-[10px]">TOTAL VALUE</span>
+                                    <span class="font-bold text-slate-800">₹135</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                    <span class="text-slate-400 block text-[10px]">MATCHED TRANSPORT</span>
+                                    <span class="font-semibold text-emerald-700">Auto 104 (Driver Apparao)</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200 col-span-2 sm:col-span-1">
+                                    <span class="text-slate-400 block text-[10px]">ESTIMATED PICKUP</span>
+                                    <span class="font-semibold text-slate-800">In 8 Mins (At Store Stop)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shop Owner Controls -->
+                        <div class="flex flex-col space-y-2 min-w-[200px] w-full lg:w-auto">
+                            
+                            <button id="shop-btn-accept-1042" onclick="shopAcceptAndPackOrder('1042')" class="bg-grami-600 hover:bg-grami-700 text-white font-bold text-xs py-3 px-5 rounded-xl shadow transition text-center flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-check-double"></i>
+                                <span>Accept & Pack Order</span>
+                            </button>
+
+                            <button id="shop-btn-ready-1042" onclick="shopMarkPackageReady('1042')" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 px-5 rounded-xl shadow transition text-center flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-box text-xs"></i>
+                                <span>Mark Package Ready at Counter</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Management Quick Switcher -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-md">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-900 text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check text-grami-600"></i>
+                        <span>Shop Inventory Availability & Route Links</span>
+                    </h3>
+                    <button onclick="showToast('Inventory synced with GramiGO network!', 'success')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg border border-slate-300">
+                        <i class="fa-solid fa-rotate mr-1"></i> Sync Inventory
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-slate-900">Sonamasuri Rice (25kg Bag)</p>
+                            <p class="text-slate-500">Stock: 18 Bags • ₹1,350</p>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md">IN STOCK</span>
+                    </div>
+
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-slate-900">Sunflower Cooking Oil 1L</p>
+                            <p class="text-slate-500">Stock: 42 Pouches • ₹120</p>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md">IN STOCK</span>
+                    </div>
+
+                    <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-slate-900">Red Chilli Powder (500g)</p>
+                            <p class="text-slate-500">Stock: 12 Packs • ₹90</p>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-md">IN STOCK</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shop Revenue & Reach Expansion Chart Visual -->
+            <div class="bg-gradient-to-r from-navy-900 to-slate-900 text-white rounded-3xl p-6 border border-slate-800 shadow-xl grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <h3 class="font-bold text-lg text-white">Expanded Market Reach</h3>
+                    <p class="text-xs text-slate-300 mt-1">GramiGO connects your shop to 6 neighboring villages via existing auto & van routes without hiring delivery personnel.</p>
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                        <span class="text-grami-500 font-bold">New Customers Today</span>
+                        <span class="text-white font-extrabold text-sm">+31 Customers</span>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2 bg-navy-950/80 p-4 rounded-2xl border border-slate-800">
+                    <p class="text-xs font-bold text-slate-400 mb-2">Weekly Local Commerce Flow (₹ Revenue)</p>
+                    <div class="flex items-end justify-between h-28 pt-4 px-2">
+                        <div class="flex flex-col items-center space-y-1">
+                            <div class="w-8 bg-grami-600/40 rounded-t-md h-12"></div>
+                            <span class="text-[10px] text-slate-400">Mon</span>
+                        </div>
+                        <div class="flex flex-col items-center space-y-1">
+                            <div class="w-8 bg-grami-600/60 rounded-t-md h-16"></div>
+                            <span class="text-[10px] text-slate-400">Tue</span>
+                        </div>
+                        <div class="flex flex-col items-center space-y-1">
+                            <div class="w-8 bg-grami-600/80 rounded-t-md h-20"></div>
+                            <span class="text-[10px] text-slate-400">Wed</span>
+                        </div>
+                        <div class="flex flex-col items-center space-y-1">
+                            <div class="w-8 bg-grami-500 rounded-t-md h-24"></div>
+                            <span class="text-[10px] text-slate-400">Thu</span>
+                        </div>
+                        <div class="flex flex-col items-center space-y-1">
+                            <div class="w-8 bg-grami-500 rounded-t-md h-28 glow-green"></div>
+                            <span class="text-[10px] text-grami-500 font-bold">Today</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. DRIVER / TRANSPORT PARTNER MODE VIEW    -->
+        <!-- ========================================== -->
+        <section id="view-driver" class="hidden space-y-6">
+            
+            <!-- Driver Header & Current Passenger Journey Summary -->
+            <div class="bg-gradient-to-r from-amber-600 via-amber-700 to-navy-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-amber-500/30">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="inline-flex items-center space-x-2 bg-navy-950/60 px-3 py-1 rounded-full text-xs font-semibold text-amber-300">
+                            <span>🛺 Vehicle: Auto 104</span>
+                            <span>• Driver Apparao</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Your Passenger Route Today</h1>
+                        <p class="text-sm text-amber-100">
+                            <strong>Route:</strong> Kothuru ➔ Jangareddygudem • 8 Passengers Onboard
+                        </p>
+                        <div class="flex items-center space-x-3 text-xs pt-1">
+                            <span class="bg-white/20 px-2.5 py-1 rounded-lg">Trunk Space Available: <strong>2.0 kg</strong></span>
+                            <span class="bg-white/20 px-2.5 py-1 rounded-lg">Departure: <strong>10:30 AM</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Driver Earnings Counter -->
+                    <div class="bg-navy-950/90 border border-slate-700 p-4 rounded-2xl text-right min-w-[220px] w-full md:w-auto">
+                        <p class="text-xs uppercase font-bold text-slate-400">Total Today's Income</p>
+                        <div class="text-3xl font-black text-amber-400 mt-0.5" id="driver-total-earnings">₹775</div>
+                        <div class="mt-2 pt-2 border-t border-slate-800 text-[11px] text-slate-300 space-y-0.5">
+                            <div class="flex justify-between">
+                                <span>Passenger Fares:</span>
+                                <span class="font-semibold text-white">₹650</span>
+                            </div>
+                            <div class="flex justify-between text-grami-400 font-bold">
+                                <span>GramiGO Extra Earnings:</span>
+                                <span id="driver-gramigo-extra">+₹125</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Package Pickup Opportunities on This Route -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-box text-amber-600"></i>
+                            <span>Package Delivery Opportunities Along Your Route</span>
+                        </h2>
+                        <p class="text-xs text-slate-500">Pick up packages at your normal passenger stops without taking detours!</p>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">+₹25 - ₹50 per trip</span>
+                </div>
+
+                <!-- Driver Opportunity Card #1042 -->
+                <div id="driver-job-card-1042" class="bg-slate-50 rounded-2xl p-5 border border-slate-300 hover:border-amber-500 transition">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-amber-500 text-navy-950 font-black text-xs px-2.5 py-1 rounded-lg">Order #1042</span>
+                                <span id="driver-job-status-pill" class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg">
+                                    Ready for Pickup at Shop
+                                </span>
+                                <span class="text-xs font-bold text-grami-600">+₹25 EXTRA EARNING</span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 text-base">Sri Lakshmi General Store ➔ Kothuru Main Road</h3>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-600">
+                                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                    <span class="text-slate-400 block text-[10px]">PICKUP LOCATION</span>
+                                    <span class="font-semibold text-slate-800">Sri Lakshmi Store (On Route)</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200">
+                                    <span class="text-slate-400 block text-[10px]">DROP LOCATION</span>
+                                    <span class="font-semibold text-slate-800">House #42, Main Road</span>
+                                </div>
+                                <div class="bg-white p-2 rounded-lg border border-slate-200 col-span-2 sm:col-span-1">
+                                    <span class="text-slate-400 block text-[10px]">PACKAGE WEIGHT</span>
+                                    <span class="font-semibold text-emerald-700">1.4 kg (Fits in Trunk)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Driver Interactive Acceptance & Delivery Controls -->
+                        <div class="flex flex-col space-y-2 min-w-[200px] w-full lg:w-auto">
+                            
+                            <button id="driver-btn-accept" onclick="driverAcceptJob('1042')" class="bg-amber-500 hover:bg-amber-600 text-navy-950 font-black text-xs py-3 px-5 rounded-xl shadow transition text-center flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-check-circle"></i>
+                                <span>Accept Delivery (+₹25)</span>
+                            </button>
+
+                            <button id="driver-btn-pickup" onclick="driverMarkPickedUp('1042')" class="hidden bg-grami-600 hover:bg-grami-700 text-white font-bold text-xs py-3 px-5 rounded-xl shadow transition text-center flex items-center justify-center space-x-1.5">
+                                <i class="fa-solid fa-box-open"></i>
+                                <span>Mark Package Picked Up</span>
+                            </button>
+
+                            <button id="driver-btn-deliver" onclick="driverMarkDelivered('1042')" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3 px-5 rounded-xl shadow transition text-center flex items-center justify-center space-x-1.5 animate-bounce">
+                                <i class="fa-solid fa-house-circle-check"></i>
+                                <span>Complete Delivery & Collect ₹25</span>
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Secondary Driver Opportunity Card #1043 -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 opacity-90 hover:opacity-100 transition">
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-slate-700 text-white font-bold text-xs px-2.5 py-1 rounded-lg">Order #1043</span>
+                                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-lg">
+                                    Upcoming Stop Match
+                                </span>
+                                <span class="text-xs font-bold text-grami-600">+₹30 EXTRA EARNING</span>
+                            </div>
+
+                            <h3 class="font-bold text-slate-900 text-base">Amma Pharmacy ➔ Jangareddygudem Bus Stand</h3>
+                            <p class="text-xs text-slate-500">First Aid Supplies • 0.8 kg • Pickup at 11:15 AM</p>
+                        </div>
+
+                        <button onclick="showToast('Accepted Order #1043 onto Auto 104!', 'success')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2.5 px-4 rounded-xl transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Accept Second Order (+₹30)
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. NETWORK HUB & ECONOMIC IMPACT VIEW      -->
+        <!-- ========================================== -->
+        <section id="view-network" class="hidden space-y-6">
+            
+            <!-- Network Hub Banner -->
+            <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-grami-900 rounded-3xl p-6 sm:p-8 text-white border border-slate-800 shadow-xl">
+                <div class="max-w-3xl space-y-3">
+                    <span class="bg-grami-500/20 text-grami-300 text-xs font-extrabold px-3 py-1 rounded-full border border-grami-500/30">
+                        RURAL MARKET NETWORK SCIENCE
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-black text-white">The Rural Market Network</h1>
+                    <p class="text-slate-300 text-sm">
+                        GramiGO turns existing passenger and farm routes into interconnected logistics arterial nerves. As network density grows, local markets scale exponentially.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Metaphor Impact Card Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 rounded-xl bg-grami-100 text-grami-700 flex items-center justify-center font-bold text-lg mb-3">
+                        🛒
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Customer Benefit</h4>
+                    <p class="text-xs text-slate-600 mt-1">Saved ₹40-60 on travel expenses to reach town market. Received fresh local goods right at village stop.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg mb-3">
+                        🏪
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Shop Expansion</h4>
+                    <p class="text-xs text-slate-600 mt-1">Reached customers 15km away without purchasing delivery vehicles or paying high courier commissions.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg mb-3">
+                        🛺
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Driver Extra Earning</h4>
+                    <p class="text-xs text-slate-600 mt-1">Earned +₹125-180 extra per day using empty vehicle trunk space along normal passenger route.</p>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg mb-3">
+                        🌱
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">Community Efficiency</h4>
+                    <p class="text-xs text-slate-600 mt-1">Zero extra fuel consumed. Zero extra delivery vans on rural roads. 100% existing mobility utilization.</p>
+                </div>
+
+            </div>
+
+            <!-- Cost Comparison Interactive Tool -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-grami-600">COST SAVINGS COMPARATOR</span>
+                    <h3 class="text-xl font-black text-slate-900 mt-1">Traditional vs GramiGO Delivery Model</h3>
+                    <p class="text-xs text-slate-600 mt-2">
+                        Adjust package weight to see how GramiGO leverages existing journey sunk costs to deliver at a fraction of traditional logistics price.
+                    </p>
+
+                    <!-- Interactive Slider -->
+                    <div class="mt-6 space-y-2">
+                        <div class="flex justify-between text-xs font-bold text-slate-700">
+                            <span>Package Weight: <span id="slider-weight-val" class="text-grami-600 font-extrabold text-sm">1.5 kg</span></span>
+                            <span>Max Route Trunk Load: 5.0 kg</span>
+                        </div>
+                        <input id="cost-slider" type="range" min="0.5" max="5.0" step="0.5" value="1.5" oninput="updateCostCalculator(this.value)" class="w-full accent-grami-600 cursor-pointer"/>
+                    </div>
+                </div>
+
+                <!-- Comparison Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <!-- Traditional Card -->
+                    <div class="bg-red-50 border border-red-200 rounded-2xl p-4 text-center flex flex-col justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold text-red-700 uppercase">Traditional Courier</span>
+                            <p class="text-2xl font-black text-red-800 mt-1" id="calc-trad-cost">₹50</p>
+                            <p class="text-[11px] text-red-600 mt-1">Dedicated trip, petrol cost, empty return journey</p>
+                        </div>
+                        <span class="text-[10px] bg-red-200 text-red-900 px-2 py-1 rounded-md font-semibold mt-3">High Cost & Carbon</span>
+                    </div>
+
+                    <!-- GramiGO Model Card -->
+                    <div class="bg-grami-50 border border-grami-300 rounded-2xl p-4 text-center flex flex-col justify-between glow-green">
+                        <div>
+                            <span class="text-[10px] font-bold text-grami-800 uppercase">GramiGO Existing Journey</span>
+                            <p class="text-2xl font-black text-grami-700 mt-1" id="calc-grami-cost">₹22</p>
+                            <p class="text-[11px] text-grami-800 mt-1">Package rides on existing trip + driver incentive</p>
+                        </div>
+                        <span class="text-[10px] bg-grami-600 text-white px-2 py-1 rounded-md font-bold mt-3">56% Cost Savings</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GramiGO Intelligence Matching Engine Breakdown -->
+            <div class="bg-navy-900 text-white rounded-3xl p-6 border border-slate-800 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="bg-grami-500/20 text-grami-300 text-xs font-bold px-2.5 py-0.5 rounded-md border border-grami-500/30">
+                            ALGORITHMIC TRANSPARENCY
+                        </span>
+                        <h3 class="text-xl font-black text-white mt-1">Smart Route Compatibility Scoring</h3>
+                    </div>
+                    <span class="text-3xl font-black text-grami-500">94% <span class="text-xs text-slate-400 font-normal">MATCH</span></span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-navy-950 p-3.5 rounded-xl border border-slate-800">
+                        <p class="text-slate-400">Route Geometry Alignment</p>
+                        <p class="text-sm font-bold text-emerald-400 mt-1">98% Match</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Origin & destination on passenger route</p>
+                    </div>
+                    <div class="bg-navy-950 p-3.5 rounded-xl border border-slate-800">
+                        <p class="text-slate-400">Trunk Volume & Weight Fit</p>
+                        <p class="text-sm font-bold text-emerald-400 mt-1">100% Fit</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">1.4 kg package vs 2.0 kg available space</p>
+                    </div>
+                    <div class="bg-navy-950 p-3.5 rounded-xl border border-slate-800">
+                        <p class="text-slate-400">Timing & Departure Window</p>
+                        <p class="text-sm font-bold text-emerald-400 mt-1">92% Match</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Auto departs in 12 mins from shop vicinity</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Store Modal Container -->
+    <div id="store-modal" class="fixed inset-0 z-50 hidden bg-navy-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[85vh] sm:max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+            
+            <div class="bg-navy-900 text-white p-4 sm:p-5 flex items-center justify-between">
+                <div>
+                    <h3 id="modal-store-name" class="font-bold text-base sm:text-lg text-white">Sri Lakshmi General Store</h3>
+                    <p id="modal-store-desc" class="text-xs text-slate-300">Kothuru Village • Groceries & Daily Needs</p>
+                </div>
+                <button onclick="closeStoreModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Product List inside Store -->
+            <div id="modal-product-list" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-grow">
+                <!-- Dynamically injected via JS -->
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <div>
+                    <span class="text-xs text-slate-500 block">Subtotal</span>
+                    <span id="modal-cart-subtotal" class="text-lg font-bold text-slate-900">₹0</span>
+                </div>
+                <button onclick="closeStoreModal(); openCartModal();" class="bg-grami-600 hover:bg-grami-700 text-white font-bold text-xs px-5 py-3 rounded-xl shadow transition flex items-center space-x-2">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Review Order Cart</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Cart Drawer / Checkout Modal -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-navy-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+            
+            <div class="bg-navy-900 text-white p-4 sm:p-5 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-basket-shopping text-grami-500"></i>
+                    <h3 class="font-bold text-base sm:text-lg text-white">Your GramiGO Cart</h3>
+                </div>
+                <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-container" class="p-4 sm:p-5 overflow-y-auto max-h-[50vh] space-y-3">
+                <!-- Cart items JS injected -->
+            </div>
+
+            <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+                
+                <div class="space-y-1 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Items Total:</span>
+                        <span id="cart-summary-items" class="font-semibold text-slate-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-grami-700 font-semibold">
+                        <span>GramiGO Route Delivery Fee:</span>
+                        <span>₹25</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                        <span>Total Payable:</span>
+                        <span id="cart-summary-total">₹25</span>
+                    </div>
+                </div>
+
+                <button onclick="placeCustomerOrder()" class="w-full bg-grami-600 hover:bg-grami-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
+                    <span>Confirm Order & Match Transport</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Pitch / End of Flow Summary Modal -->
+    <div id="pitch-modal" class="fixed inset-0 z-50 hidden bg-navy-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-center space-y-5 shadow-2xl border border-slate-200 relative overflow-hidden">
+            
+            <div class="w-16 h-16 rounded-full bg-grami-100 text-grami-600 flex items-center justify-center mx-auto text-3xl font-extrabold">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+
+            <div class="space-y-2">
+                <span class="bg-grami-100 text-grami-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Full Order Flow Completed</span>
+                <h2 class="text-2xl font-black text-slate-900">The Power of Existing Mobility</h2>
+                <p class="text-xs text-slate-600 max-w-md mx-auto">
+                    You just experienced how GramiGO connects a rural customer, a local store owner, and a passing auto rickshaw without deploying a single dedicated delivery vehicle!
+                </p>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500">🛒 Customer Saved:</span>
+                    <span class="font-bold text-slate-900">₹45 & 2 Hours Travel Time</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500">🏪 Shop Owner Earned:</span>
+                    <span class="font-bold text-slate-900">₹135 New Sales Reach</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-500">🛺 Auto Driver Earned:</span>
+                    <span class="font-bold text-grami-600">+₹25 Bonus on Existing Trip</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-2">
+                <button onclick="closePitchModal(); switchMode('network');" class="flex-grow bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs py-3 rounded-xl transition">
+                    Explore Network Hub
+                </button>
+                <button onclick="closePitchModal(); runAutoDemoScenario();" class="flex-grow bg-grami-600 hover:bg-grami-700 text-white font-bold text-xs py-3 rounded-xl transition">
+                    Replay Auto Demo
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Mobile Sticky Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-navy-900 border-t border-slate-800 shadow-2xl px-2 py-1.5 flex items-center justify-around text-slate-400">
+        <button id="mob-nav-btn-customer" onclick="switchMode('customer')" class="flex flex-col items-center justify-center w-1/4 py-1 text-grami-500 font-bold transition">
+            <i class="fa-solid fa-basket-shopping text-base mb-0.5"></i>
+            <span class="text-[10px]">Customer</span>
+        </button>
+        <button id="mob-nav-btn-shop" onclick="switchMode('shop')" class="flex flex-col items-center justify-center w-1/4 py-1 font-medium transition relative">
+            <i class="fa-solid fa-store text-base mb-0.5"></i>
+            <span class="text-[10px]">Shop</span>
+            <span id="mob-shop-badge-count" class="hidden absolute top-1 right-5 w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+        <button id="mob-nav-btn-driver" onclick="switchMode('driver')" class="flex flex-col items-center justify-center w-1/4 py-1 font-medium transition relative">
+            <i class="fa-solid fa-taxi text-base mb-0.5"></i>
+            <span class="text-[10px]">Driver</span>
+            <span id="mob-driver-badge-count" class="hidden absolute top-1 right-5 w-2 h-2 rounded-full bg-amber-400"></span>
+        </button>
+        <button id="mob-nav-btn-network" onclick="switchMode('network')" class="flex flex-col items-center justify-center w-1/4 py-1 font-medium transition">
+            <i class="fa-solid fa-circle-nodes text-base mb-0.5"></i>
+            <span class="text-[10px]">Network</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APP STATE & LOGIC               -->
+    <!-- ========================================== -->
+    <script>
+        // Global State Object
+        const appState = {
+            activeRole: 'customer', // 'customer' | 'shop' | 'driver' | 'network'
+            selectedVillage: 'Kothuru',
+            cart: [],
+            order: {
+                id: '1042',
+                items: [
+                    { name: 'Sonamasuri Rice (1kg)', price: 60, qty: 1 },
+                    { name: 'Pure Milk (500ml)', price: 30, qty: 1 },
+                    { name: 'Fresh Vegetables', price: 45, qty: 1 }
+                ],
+                subtotal: 135,
+                deliveryFee: 25,
+                weight: '1.4 kg',
+                customerName: 'Ramesh Kumar',
+                pickup: 'Sri Lakshmi General Store',
+                dropoff: 'Kothuru Main Road',
+                matchedRoute: 'Auto 104 (Kothuru ➔ Jangareddygudem)',
+                status: 'placed' // 'placed' | 'shop_accepted' | 'package_ready' | 'driver_accepted' | 'picked_up' | 'delivered'
+            },
+            driverEarnings: {
+                passenger: 650,
+                gramigo: 100
+            }
+        };
+
+        // Sample Shop Inventories
+        const storeInventories = {
+            'sri-lakshmi': {
+                name: 'Sri Lakshmi General Store',
+                desc: 'Kothuru Village • Groceries & Daily Needs',
+                items: [
+                    { name: 'Sonamasuri Rice (1kg)', price: 60, unit: 'kg' },
+                    { name: 'Pure Milk', price: 30, unit: '500ml' },
+                    { name: 'Fresh Vegetables', price: 45, unit: 'pack' },
+                    { name: 'Refined Cooking Oil 1L', price: 120, unit: 'pouch' },
+                    { name: 'Tea & Biscuits Combo', price: 20, unit: 'pack' }
+                ]
+            },
+            'amma-pharmacy': {
+                name: 'Amma Pharmacy',
+                desc: 'Kothuru Route • Medicines & Wellness',
+                items: [
+                    { name: 'First Aid Kit Essential', price: 150, unit: 'kit' },
+                    { name: 'Paracetamol & Cold Relief', price: 30, unit: 'strip' },
+                    { name: 'ORS Hydration Powder', price: 25, unit: 'pack' }
+                ]
+            },
+            'fresh-market': {
+                name: 'Kothuru Fresh Market',
+                desc: 'Local Vegetable Wholesale',
+                items: [
+                    { name: 'Onions (1kg)', price: 35, unit: 'kg' },
+                    { name: 'Potatoes (1kg)', price: 30, unit: 'kg' },
+                    { name: 'Fresh Tomatoes', price: 28, unit: 'kg' }
+                ]
+            },
+            'village-kitchen': {
+                name: 'Village Kitchen & Tiffins',
+                desc: 'Hot Breakfast & Snacks',
+                items: [
+                    { name: 'Idli & Sambar Box', price: 40, unit: 'box' },
+                    { name: 'Hot Masala Dosa', price: 50, unit: 'plate' }
+                ]
+            }
+        };
+
+        // Initialize App on DOM Load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCartBadge();
+            showToast("Welcome to GramiGO Prototype!", "info");
+        });
+
+        // Switch View Modes (Customer, Shop, Driver, Network)
+        function switchMode(role) {
+            appState.activeRole = role;
+
+            // Hide all sections
+            document.getElementById('view-customer').classList.add('hidden');
+            document.getElementById('view-shop').classList.add('hidden');
+            document.getElementById('view-driver').classList.add('hidden');
+            document.getElementById('view-network').classList.add('hidden');
+
+            // Reset desktop tab styles
+            ['customer', 'shop', 'driver', 'network'].forEach(r => {
+                const btn = document.getElementById(`nav-btn-${r}`);
+                if (btn) {
+                    btn.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all duration-200";
+                }
+            });
+
+            // Reset mobile nav styles
+            ['customer', 'shop', 'driver', 'network'].forEach(r => {
+                const mobBtn = document.getElementById(`mob-nav-btn-${r}`);
+                if (mobBtn) {
+                    mobBtn.className = "flex flex-col items-center justify-center w-1/4 py-1 font-medium text-slate-400 transition";
+                }
+            });
+
+            // Highlight selected desktop tab
+            const activeBtn = document.getElementById(`nav-btn-${role}`);
+            if (activeBtn) {
+                activeBtn.className = "flex items-center space-x-2 px-3 py-1.5 rounded-lg font-bold transition-all duration-200 bg-grami-600 text-white shadow-sm";
+            }
+
+            // Highlight selected mobile nav item
+            const activeMobBtn = document.getElementById(`mob-nav-btn-${role}`);
+            if (activeMobBtn) {
+                activeMobBtn.className = "flex flex-col items-center justify-center w-1/4 py-1 font-bold text-grami-500 transition";
+            }
+
+            // Show active section
+            document.getElementById(`view-${role}`).classList.remove('hidden');
+
+            // Trigger visual feedback
+            showToast(`Switched to ${role.toUpperCase()} terminal`, "info");
+        }
+
+        // Search & Category Filter Logic
+        function handleSearch(query) {
+            const q = query.toLowerCase().trim();
+            const shopCards = document.querySelectorAll('.shop-card');
+            
+            shopCards.forEach(card => {
+                const title = card.querySelector('.shop-title')?.innerText.toLowerCase() || '';
+                const desc = card.querySelector('.shop-desc')?.innerText.toLowerCase() || '';
+                if (title.includes(q) || desc.includes(q) || q === '') {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        function filterCategory(cat) {
+            // Update active pill style
+            const catPills = document.querySelectorAll('.cat-pill');
+            catPills.forEach(p => {
+                p.className = "cat-pill px-4 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 shadow-sm whitespace-nowrap transition";
+            });
+
+            const activePill = document.getElementById(`cat-${cat}`);
+            if (activePill) {
+                activePill.className = "cat-pill px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold shadow-sm whitespace-nowrap transition";
+            }
+
+            const shopCards = document.querySelectorAll('.shop-card');
+            const farmerSection = document.getElementById('farmer-section');
+
+            if (cat === 'all') {
+                shopCards.forEach(card => card.classList.remove('hidden'));
+                if (farmerSection) farmerSection.classList.remove('hidden');
+            } else if (cat === 'farm') {
+                shopCards.forEach(card => {
+                    if (card.dataset.category === 'farm') card.classList.remove('hidden');
+                    else card.classList.add('hidden');
+                });
+                if (farmerSection) farmerSection.classList.remove('hidden');
+            } else {
+                shopCards.forEach(card => {
+                    if (card.dataset.category === cat) card.classList.remove('hidden');
+                    else card.classList.add('hidden');
+                });
+                if (farmerSection) farmerSection.classList.add('hidden');
+            }
+        }
+
+        // Store Modal Interactions
+        let currentStoreKey = null;
+
+        function openStoreModal(storeKey) {
+            currentStoreKey = storeKey;
+            const store = storeInventories[storeKey];
+            if (!store) return;
+
+            document.getElementById('modal-store-name').innerText = store.name;
+            document.getElementById('modal-store-desc').innerText = store.desc;
+
+            const listEl = document.getElementById('modal-product-list');
+            listEl.innerHTML = '';
+
+            store.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-grami-500 transition";
+                div.innerHTML = `
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm">${item.name}</h4>
+                        <p class="text-xs text-slate-500">₹${item.price} / ${item.unit}</p>
+                    </div>
+                    <button onclick="addToCart('${item.name}', ${item.price}, '${store.name}')" class="bg-grami-600 hover:bg-grami-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                        + Add Item
+                    </button>
+                `;
+                listEl.appendChild(div);
+            });
+
+            document.getElementById('store-modal').classList.remove('hidden');
+        }
+
+        function closeStoreModal() {
+            document.getElementById('store-modal').classList.add('hidden');
+        }
+
+        // Cart State & Operations
+        function addToCart(name, price, storeName) {
+            const existing = appState.cart.find(i => i.name === name);
+            if (existing) {
+                existing.qty++;
+            } else {
+                appState.cart.push({ name, price, qty: 1, storeName });
+            }
+            updateCartBadge();
+            showToast(`Added ${name} to cart`, "success");
+        }
+
+        function updateCartBadge() {
+            const totalQty = appState.cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').innerText = totalQty;
+            
+            const subtotal = appState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            document.getElementById('modal-cart-subtotal').innerText = `₹${subtotal}`;
+        }
+
+        function openCartModal() {
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+
+            if (appState.cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-500 text-xs py-8">Your cart is empty. Add products from nearby shops or local farmers!</p>`;
+            } else {
+                appState.cart.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = "flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200";
+                    div.innerHTML = `
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm">${item.name}</h4>
+                            <p class="text-xs text-slate-500">₹${item.price} x ${item.qty}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="changeCartQty(${index}, -1)" class="w-6 h-6 rounded bg-slate-200 font-bold text-slate-700 hover:bg-slate-300 text-xs">-</button>
+                            <span class="text-xs font-bold text-slate-800">${item.qty}</span>
+                            <button onclick="changeCartQty(${index}, 1)" class="w-6 h-6 rounded bg-slate-200 font-bold text-slate-700 hover:bg-slate-300 text-xs">+</button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            const itemsTotal = appState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            document.getElementById('cart-summary-items').innerText = `₹${itemsTotal}`;
+            document.getElementById('cart-summary-total').innerText = `₹${itemsTotal + 25}`;
+
+            document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        function changeCartQty(index, delta) {
+            appState.cart[index].qty += delta;
+            if (appState.cart[index].qty <= 0) {
+                appState.cart.splice(index, 1);
+            }
+            updateCartBadge();
+            openCartModal();
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        // Place Order Action
+        function placeCustomerOrder() {
+            if (appState.cart.length === 0) {
+                showToast("Please add items to cart first!", "warning");
+                return;
+            }
+
+            appState.order.status = 'placed';
+            appState.cart = [];
+            updateCartBadge();
+            closeCartModal();
+
+            // Show active order banner in customer view
+            document.getElementById('active-order-banner').classList.remove('hidden');
+            document.getElementById('customer-tracker-badge').innerText = "Matched with Transport";
+            document.getElementById('customer-tracker-badge').className = "text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200";
+
+            // Update badges on Shop & Driver tabs
+            document.getElementById('shop-badge-count').classList.remove('hidden');
+            document.getElementById('driver-badge-count').classList.remove('hidden');
+            
+            const mobShopBadge = document.getElementById('mob-shop-badge-count');
+            const mobDriverBadge = document.getElementById('mob-driver-badge-count');
+            if (mobShopBadge) mobShopBadge.classList.remove('hidden');
+            if (mobDriverBadge) mobDriverBadge.classList.remove('hidden');
+
+            showToast("Order #1042 Placed & Matched with Auto 104!", "success");
+            animateVehicleTo(20);
+        }
+
+        // Shop Owner Actions
+        function shopAcceptAndPackOrder(orderId) {
+            appState.order.status = 'shop_accepted';
+            
+            const pill = document.getElementById('shop-status-pill-1042');
+            if (pill) {
+                pill.innerText = "⚙️ Packing Order in Shop";
+                pill.className = "bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-lg border border-blue-300";
+            }
+            
+            document.getElementById('shop-btn-accept-1042')?.classList.add('hidden');
+            document.getElementById('shop-btn-ready-1042')?.classList.remove('hidden');
+
+            const trackerBadge = document.getElementById('customer-tracker-badge');
+            if (trackerBadge) trackerBadge.innerText = "Shop Packing Items";
+
+            showToast("Shop accepted Order #1042. Packing in progress.", "info");
+        }
+
+        function shopMarkPackageReady(orderId) {
+            appState.order.status = 'package_ready';
+
+            const pill = document.getElementById('shop-status-pill-1042');
+            if (pill) {
+                pill.innerText = "✅ Package Ready at Shop Counter";
+                pill.className = "bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg border border-emerald-300";
+            }
+            
+            const btn = document.getElementById('shop-btn-ready-1042');
+            if (btn) {
+                btn.innerText = "Waiting Driver Pickup";
+                btn.disabled = true;
+            }
+
+            const trackerBadge = document.getElementById('customer-tracker-badge');
+            if (trackerBadge) trackerBadge.innerText = "Ready for Driver Pickup";
+
+            showToast("Package marked ready! Driver Apparao alerted.", "success");
+        }
+
+        // Driver Actions
+        function driverAcceptJob(orderId) {
+            appState.order.status = 'driver_accepted';
+
+            const pill = document.getElementById('driver-job-status-pill');
+            if (pill) pill.innerText = "Delivery Accepted • Head to Shop";
+
+            document.getElementById('driver-btn-accept')?.classList.add('hidden');
+            document.getElementById('driver-btn-pickup')?.classList.remove('hidden');
+
+            const trackerBadge = document.getElementById('customer-tracker-badge');
+            if (trackerBadge) trackerBadge.innerText = "Driver Arriving at Shop";
+
+            showToast("Driver Apparao accepted delivery (+₹25 extra earnings)", "success");
+        }
+
+        function driverMarkPickedUp(orderId) {
+            appState.order.status = 'picked_up';
+
+            const pill = document.getElementById('driver-job-status-pill');
+            if (pill) pill.innerText = "Package Onboard Auto 104 • In Transit";
+
+            document.getElementById('driver-btn-pickup')?.classList.add('hidden');
+            document.getElementById('driver-btn-deliver')?.classList.remove('hidden');
+
+            const trackerBadge = document.getElementById('customer-tracker-badge');
+            if (trackerBadge) {
+                trackerBadge.innerText = "🛺 In Transit on Route";
+                trackerBadge.className = "text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-300";
+            }
+
+            showToast("Package loaded onto Auto 104! Vehicle in transit.", "info");
+            animateVehicleTo(60);
+        }
+
+        function driverMarkDelivered(orderId) {
+            appState.order.status = 'delivered';
+
+            // Add earnings
+            appState.driverEarnings.gramigo += 25;
+            const total = appState.driverEarnings.passenger + appState.driverEarnings.gramigo;
+            document.getElementById('driver-total-earnings').innerText = `₹${total}`;
+            document.getElementById('driver-gramigo-extra').innerText = `+₹${appState.driverEarnings.gramigo}`;
+
+            const pill = document.getElementById('driver-job-status-pill');
+            if (pill) {
+                pill.innerText = "✅ Delivered Successfully (+₹25)";
+                pill.className = "bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg";
+            }
+
+            const delBtn = document.getElementById('driver-btn-deliver');
+            if (delBtn) {
+                delBtn.innerText = "Completed!";
+                delBtn.className = "bg-slate-300 text-slate-600 font-bold text-xs py-3 px-5 rounded-xl text-center cursor-not-allowed";
+            }
+
+            const trackerBadge = document.getElementById('customer-tracker-badge');
+            if (trackerBadge) {
+                trackerBadge.innerText = "✅ Delivered to Customer";
+                trackerBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md border border-emerald-300";
+            }
+
+            showToast("Order Delivered! Driver earned +₹25. Customer satisfied!", "success");
+            animateVehicleTo(100);
+
+            // Trigger Pitch Summary Modal after short delay
+            setTimeout(() => {
+                document.getElementById('pitch-modal')?.classList.remove('hidden');
+            }, 1200);
+        }
+
+        // Vehicle Animation Helper along SVG Path
+        function animateVehicleTo(percentage) {
+            const vehicle = document.getElementById('anim-vehicle');
+            if (!vehicle) return;
+
+            const startX = 100;
+            const endX = 700;
+            const targetX = startX + ((endX - startX) * (percentage / 100));
+
+            vehicle.setAttribute('transform', `translate(${targetX}, 160)`);
+        }
+
+        // Cost Calculator Interactive Function
+        function updateCostCalculator(val) {
+            document.getElementById('slider-weight-val').innerText = `${val} kg`;
+            
+            const tradCost = Math.round(40 + (val * 10));
+            const gramiCost = Math.round(18 + (val * 4));
+
+            document.getElementById('calc-trad-cost').innerText = `₹${tradCost}`;
+            document.getElementById('calc-grami-cost').innerText = `₹${gramiCost}`;
+        }
+
+        // Village Location Switcher
+        function toggleVillageSelector() {
+            document.getElementById('village-picker').classList.toggle('hidden');
+        }
+
+        function selectVillage(village) {
+            appState.selectedVillage = village;
+            document.getElementById('selected-village-label').innerText = `${village} Village`;
+            document.getElementById('shop-location-title').innerText = village;
+            toggleVillageSelector();
+            showToast(`Market view adjusted to ${village}`, "info");
+        }
+
+        // Preloaded Demo Scenario Automation Sequence
+        function runAutoDemoScenario() {
+            showToast("▶ Starting Full End-to-End GramiGO Scenario...", "info");
+            
+            // Step 1: Customer View & Cart
+            switchMode('customer');
+            addToCart('Sonamasuri Rice (1kg)', 60, 'Sri Lakshmi General Store');
+            addToCart('Pure Milk', 30, 'Sri Lakshmi General Store');
+            addToCart('Fresh Vegetables', 45, 'Sri Lakshmi General Store');
+
+            setTimeout(() => {
+                placeCustomerOrder();
+            }, 1000);
+
+            setTimeout(() => {
+                switchMode('shop');
+                shopAcceptAndPackOrder('1042');
+            }, 2600);
+
+            setTimeout(() => {
+                shopMarkPackageReady('1042');
+            }, 4200);
+
+            setTimeout(() => {
+                switchMode('driver');
+                driverAcceptJob('1042');
+            }, 5800);
+
+            setTimeout(() => {
+                driverMarkPickedUp('1042');
+            }, 7400);
+
+            setTimeout(() => {
+                driverMarkDelivered('1042');
+            }, 9000);
+        }
+
+        // Scroll helper
+        function scrollToSection(id) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closePitchModal() {
+            document.getElementById('pitch-modal')?.classList.add('hidden');
+        }
+
+        // Toast Notification System
+        function showToast(msg, type = "info") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const div = document.createElement('div');
+            
+            let bgClass = "bg-navy-900 border-slate-700 text-white";
+            if (type === "success") bgClass = "bg-emerald-800 border-emerald-600 text-white";
+            if (type === "warning") bgClass = "bg-amber-800 border-amber-600 text-white";
+
+            div.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center space-x-2 transition-all duration-300 ${bgClass}`;
+            div.innerHTML = `
+                <i class="fa-solid fa-circle-info"></i>
+                <span>${msg}</span>
+            `;
+
+            container.appendChild(div);
+
+            setTimeout(() => {
+                div.style.opacity = '0';
+                setTimeout(() => div.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
